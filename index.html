@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Supervisión de puntos</title>
+<meta name="theme-color" content="#111418">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Supervisión">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f4);--soft:light-dark(#5b636b,#a6aeb6);--line:light-dark(#e3e6ea,#262c34);--card:light-dark(#f5f6f8,#171c23);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,Arial,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--card);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);width:100%}
+.muted{color:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#111418;color:#fff;padding:calc(20px + env(safe-area-inset-top)) 16px 18px;position:relative;overflow:hidden}
+header .line{position:absolute;right:-110px;top:-30px;width:220px;height:90px;border:10px solid var(--red);border-left:0;border-bottom:0;border-radius:0 40px 0 0;opacity:.9}
+header .line2{position:absolute;right:-60px;top:4px;width:160px;height:80px;border:10px solid var(--amber);border-left:0;border-bottom:0;border-radius:0 30px 0 0}
+header h1{font-size:32px;position:relative}
+header p{margin:6px 0 0;color:#c7cdd3;position:relative;font-size:15px}
+main{max-width:860px;margin:0 auto;padding:16px}
+#status{font-size:13px;color:var(--soft);margin:0 0 12px}
+</style>
+<header><div class="line"></div><div class="line2"></div>
+<h1>Supervisión de puntos</h1>
+<p>Don Ramón · Kyoshi · Vroosh</p>
+</header>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border-radius:0;min-height:64px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--soft)}
+nav button[aria-current=true]{color:var(--ink)}
+nav button[aria-current=true] i{background:var(--red)}
+nav i{width:22px;height:6px;border-radius:3px;background:var(--line);display:block}
+section.view{display:none}section.view.on{display:block}
+</style>
+
+<main>
+<p id="status">Cargando datos…</p>
+<p id="install" class="muted" hidden></p>
+
+<style>
+.points{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin:12px 0 20px}
+.pt{background:var(--card);border-radius:16px;padding:14px 16px;border-left:8px solid var(--line)}
+.pt h3{font-size:18px}
+.pt .big{font-size:34px;font-weight:800;line-height:1.1;margin:6px 0 2px}
+.pt.ok{border-color:var(--green)}.pt.bad{border-color:var(--red)}.pt.warn{border-color:var(--amber)}
+.alert{font-size:14px;font-weight:600;color:var(--red);margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.primary{background:var(--red);color:#fff}
+.blue{background:var(--blue);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--card);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+.bars .b{display:grid;grid-template-columns:120px minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bars .track{background:var(--card);border-radius:6px;height:16px;position:relative}
+.bars .fill{height:16px;border-radius:6px}
+.bars .goal{position:absolute;left:80%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+h2{font-size:24px;margin:22px 0 8px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}
+</style>
+<section class="view on" id="v-inicio">
+  <div class="row"><button class="primary" data-go="nueva">+ Nueva visita</button><button class="blue" data-go="reporte">Informe PDF</button></div>
+  <div class="kpis" id="kpis"></div>
+  <h2>Estado de los puntos</h2>
+  <p class="muted">Meta: 80%. Rojo = bajo la meta o más de 7 días sin visita.</p>
+  <div class="points" id="points"></div>
+  <h2>Puntaje promedio por área (últimos 30 días)</h2>
+  <div class="bars" id="areaBars"></div>
+</section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:2px solid transparent}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+details.sec{background:var(--card);border-radius:16px;margin:12px 0;overflow:hidden}
+details.sec summary{list-style:none;cursor:pointer;padding:16px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:800;font-size:18px;min-height:56px}
+details.sec summary::-webkit-details-marker{display:none}
+.badge{font-size:14px;font-weight:800;border-radius:999px;padding:4px 10px;background:var(--line);white-space:nowrap}
+.badge.ok{background:var(--green);color:#fff}.badge.bad{background:var(--red);color:#fff}.badge.warn{background:var(--amber);color:#111}
+.item{padding:12px 16px;border-top:1px solid var(--line)}
+.item p{margin:0 0 8px;font-weight:600}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto auto;gap:6px}
+.scale button{padding:0;background:var(--bg);border:1px solid var(--line)}
+.scale button[aria-pressed=true]{color:#fff;border-color:transparent}
+.scale button.s1[aria-pressed=true],.scale button.s2[aria-pressed=true]{background:var(--red)}
+.scale button.s3[aria-pressed=true]{background:var(--amber);color:#111}
+.scale button.s4[aria-pressed=true],.scale button.s5[aria-pressed=true]{background:var(--green)}
+.yn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto auto;gap:6px}
+.yn button{background:var(--bg);border:1px solid var(--line)}
+.yn button[aria-pressed=true].si{background:var(--green);color:#fff}
+.yn button[aria-pressed=true].no{background:var(--red);color:#fff}
+.yn button[aria-pressed=true].na{background:var(--soft);color:#fff}
+.icon{padding:0 12px;background:var(--bg);border:1px solid var(--line)}
+.extra{display:grid;gap:8px;margin-top:8px}
+.act{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;background:light-dark(#fff1f0,#2a1515);border-radius:10px;padding:8px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}
+.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.gram{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 52px;gap:6px;align-items:center;margin:6px 16px}
+.savebar{position:sticky;bottom:72px;background:var(--bg);padding:10px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.savebar b{font-size:24px}
+.field{display:grid;gap:4px;margin:10px 0}
+.field label{font-size:14px;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+</style>
+<section class="view" id="v-nueva">
+  <h2 id="formTitle">Nueva visita</h2>
+  <div class="field"><label>Punto</label><div class="chips" id="pointChips"></div></div>
+  <div class="two">
+    <div class="field"><label for="fFecha">Fecha</label><input type="date" id="fFecha"></div>
+    <div class="field"><label for="fAdmin">Administrador de turno</label><input id="fAdmin" placeholder="Nombre"></div>
+  </div>
+  <p class="muted">Toca un número de 1 a 5. Tócalo otra vez para dejarlo en blanco (no aplica). Con 1 o 2 se crea una acción para el plan.</p>
+  <div id="sections"></div>
+  <div class="field"><label for="fNotas">Observación general</label><textarea id="fNotas" rows="3"></textarea></div>
+  <div class="savebar"><div><span class="muted">Puntaje</span> <b id="liveScore">–</b></div><div class="row"><button id="btnCancel">Descartar</button><button class="primary" id="btnSave">Guardar visita</button></div></div>
+  <p id="saveMsg" class="muted"></p>
+</section>
+
+<style>
+.vis{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;margin:10px 0}
+.vis h3{font-size:17px}
+.vis .row button{min-height:40px;font-size:14px;background:var(--bg)}
+.pend{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border-radius:14px;padding:12px;margin:8px 0}
+.pend input{width:28px;height:28px;margin:8px}
+.pend.done{opacity:.55}
+</style>
+<section class="view" id="v-historial">
+  <h2>Historial de visitas</h2>
+  <div class="field"><label for="hFiltro">Filtrar por punto</label><select id="hFiltro"></select></div>
+  <div id="visList"></div>
+</section>
+
+<section class="view" id="v-pendientes">
+  <h2>Plan de acción</h2>
+  <p class="muted">Ítems calificados con 1 o 2. Márcalos cuando queden resueltos.</p>
+  <div class="row"><button class="chip" aria-pressed="true" data-pf="abiertas">Abiertas</button><button class="chip" aria-pressed="false" data-pf="todas">Todas</button></div>
+  <div id="pendList"></div>
+</section>
+
+<section class="view" id="v-reporte">
+  <h2>Informe en PDF</h2>
+  <p class="muted">Arma un informe con tablero, gráficas, plan de acción y el detalle de cada visita, listo para enviar a gerencia.</p>
+  <div class="field"><label>Periodo</label><div class="chips" id="periodChips"></div></div>
+  <div class="two">
+    <div class="field"><label for="rDesde">Desde</label><input type="date" id="rDesde"></div>
+    <div class="field"><label for="rHasta">Hasta</label><input type="date" id="rHasta"></div>
+  </div>
+  <div class="field"><label for="rPunto">Puntos</label><select id="rPunto"></select></div>
+  <div class="field"><label for="rAutor">Elaborado por</label><input id="rAutor" value="Jesús Guevara · Supervisor de operaciones"></div>
+  <div class="field"><label><input type="checkbox" id="rFotos" checked style="width:auto"> Incluir fotos</label></div>
+  <div class="row"><button class="primary" id="btnPdf">Generar PDF</button></div>
+  <p id="pdfMsg" class="muted"></p>
+  <div class="row" id="pdfOut" hidden><button class="blue" id="btnShare">Compartir (WhatsApp, correo…)</button><button id="btnDown">Descargar</button><button id="btnView">Ver</button></div>
+  <h2>Copia de seguridad</h2>
+  <p class="muted">Tus visitas y fotos se guardan solo en este celular. Haz una copia cada semana y guárdala en Drive o envíatela por correo. Con ella recuperas todo si cambias de celular.</p>
+  <div class="row"><button id="btnBackup">Exportar copia</button><button id="btnRestore">Importar copia</button></div>
+  <p id="bkMsg" class="muted"></p>
+</section>
+</main>
+
+<nav>
+  <button data-go="inicio" aria-current="true"><i></i>Inicio</button>
+  <button data-go="nueva"><i></i>Visita</button>
+  <button data-go="historial"><i></i>Historial</button>
+  <button data-go="pendientes"><i></i>Plan</button>
+</nav>
+
+<script src="jspdf.umd.min.js"></script>
+<script>
+{
+const PUNTOS=["DR Pereira","DR Villamaría","DR Las Palmas","DR La Florida","Playground","Kyoshi","Vroosh"];
+const AREAS=[
+ {id:"salon",n:"Fachada y salón",it:["Fachada, aviso y entrada limpios","Mesas, sillas y pisos limpios","Iluminación y música adecuadas","Decoración completa y sin daños","Menús limpios y actualizados"]},
+ {id:"cocina",n:"Cocina",it:["Orden y limpieza de la línea","Mise en place completo antes de abrir","Uniforme, gorro y tapabocas","Neveras ordenadas y rotuladas","Manejo de residuos y canecas"]},
+ {id:"banos",n:"Baños",it:["Limpieza y olor","Papel, jabón y toallas disponibles","Planilla de aseo diligenciada"]},
+ {id:"personal",n:"Personal",it:["Turno completo según lo programado","Presentación personal y uniforme","Puntualidad","Actitud y trabajo en equipo"]},
+ {id:"servicio",n:"Servicio",it:["Saludo y atención al cliente","Tiempos de salida de platos","Presentación de platos según ficha","Manejo de quejas"]},
+ {id:"seguridad",n:"Cámaras y seguridad",it:["Cámaras de cocina grabando","Extintores vigentes y a la vista","Botiquín completo"]},
+ {id:"docs",n:"Documentación",it:["Permisos vigentes y a la vista","Planillas de temperatura y aseo al día","Cuadre de caja entregado"]},
+ {id:"admin",n:"Administrador",it:["Inventarios y pedidos al día","Turnos bien programados","Reporta daños con foto","Cumple compromisos anteriores"]}
+];
+const YN=[
+ {id:"bodega",n:"Bodega",it:["Bodega limpia y sin cajas en el piso","Productos sobre estibas, separados de la pared","Químicos separados de alimentos","Primero en entrar, primero en salir","Sin productos vencidos","Abiertos rotulados con fecha","Conteo físico coincide con inventario","Planilla de temperatura diligenciada"]},
+ {id:"play",n:"Playground",only:["Playground","DR La Florida"],it:["Juegos sin piezas sueltas o rotas","Pisos y colchonetas completos y fijos","Mallas y redes sin rupturas","Sin bordes cortantes","Juegos y piso limpios","Persona a cargo de los niños","Reglas de uso visibles"]},
+ {id:"energia",n:"Energía y materiales",it:["Luces apagadas en zonas sin uso","Equipos sin uso apagados","Neveras con empaques en buen estado","Desechables y aseo con stock suficiente"]}
+];
+const META=0.8, TOL=0.05;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const parseD=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fmtD=s=>{if(!s)return"";const [y,m,d]=s.split("-");return d+"/"+m+"/"+y};
+const days=s=>Math.round((parseD(today())-parseD(s))/864e5);
+const pct=x=>x==null||isNaN(x)?"–":Math.round(x*100)+"%";
+const cls=x=>x==null?"":x>=META?"ok":x>=0.6?"warn":"bad";
+
+let visits=[];
+const DRAFT="sup_draft_v1";
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let idb=null;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open("supervision",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("visitas",{keyPath:"id"});d.createObjectStore("fotos",{keyPath:"id"})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function tx(store,mode,fn){return new Promise((res,rej)=>{const t=idb.transaction(store,mode);const st=t.objectStore(store);const out=fn(st);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error)})}
+const getAll=st=>tx(st,"readonly",s=>s.getAll());
+async function saveVisit(v){await tx("visitas","readwrite",s=>s.put(v));visits=visits.filter(x=>x.id!==v.id).concat([v]);render()}
+async function deleteVisit(id){const v=visits.find(x=>x.id===id);await tx("visitas","readwrite",s=>s.delete(id));
+  const ids=Object.values(v&&v.f||{}).flat();if(ids.length)await tx("fotos","readwrite",s=>ids.forEach(i=>s.delete(i)));
+  visits=visits.filter(x=>x.id!==id);render()}
+async function patchVisit(id,patch){const v=visits.find(x=>x.id===id);Object.assign(v,patch);await tx("visitas","readwrite",s=>s.put(v));render()}
+const fotoCache=new Map();
+async function fotoData(id){if(fotoCache.has(id))return fotoCache.get(id);const r=await tx("fotos","readonly",s=>s.get(id));const d=r?r.data:null;if(d)fotoCache.set(id,d);return d}
+async function fillThumbs(){for(const img of $$("img[data-fid]")){if(img.src)continue;const d=await fotoData(img.dataset.fid);if(d)img.src=d}}
+
+/* ---------- scoring ---------- */
+function score(v){
+  const areas={};let all=[];
+  for(const a of AREAS){const xs=a.it.map((_,i)=>v.s?.[a.id+i]).filter(n=>typeof n==="number");if(xs.length){areas[a.id]=xs.reduce((p,c)=>p+c,0)/xs.length/5;all=all.concat(xs)}}
+  const yn={};
+  for(const g of YN){const vals=g.it.map((_,i)=>v.y?.[g.id+i]);const si=vals.filter(x=>x==="si").length,no=vals.filter(x=>x==="no").length;if(si+no)yn[g.id]=si/(si+no)}
+  const gr=(v.g||[]).filter(r=>r.ficha>0&&r.real>0);
+  const gram=gr.length?gr.filter(r=>Math.abs(r.real-r.ficha)/r.ficha<=TOL).length/gr.length:null;
+  const total=all.length?all.reduce((p,c)=>p+c,0)/all.length/5:null;
+  return {total,areas,yn,gram};
+}
+function actions(v){return (v.a||[])}
+
+/* ---------- navigation ---------- */
+function go(view){
+  $$("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+view));
+  $$("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===view||(view==="reporte"&&b.dataset.go==="inicio")?"true":"false"));
+  window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){if(b.dataset.go==="nueva"&&!form.id)newForm();go(b.dataset.go)}});
+
+/* ---------- dashboard ---------- */
+function render(){
+  visits.sort((a,b)=>(b.fecha+b.creado).localeCompare(a.fecha+a.creado));
+  const last30=visits.filter(v=>days(v.fecha)<=30);
+  const sc30=last30.map(v=>score(v).total).filter(x=>x!=null);
+  const openA=visits.reduce((n,v)=>n+actions(v).filter(a=>!a.ok).length,0);
+  const visited=new Set(visits.filter(v=>days(v.fecha)<=7).map(v=>v.punto)).size;
+  $("#kpis").innerHTML=[["Visitas (30 días)",last30.length],["Puntaje promedio",sc30.length?pct(sc30.reduce((p,c)=>p+c,0)/sc30.length):"–"],["Puntos visitados (7 días)",visited+"/7"],["Acciones abiertas",openA]].map(([k,v])=>`<div class="kpi"><b>${esc(v)}</b><span class="muted">${esc(k)}</span></div>`).join("");
+  $("#points").innerHTML=PUNTOS.map(p=>{
+    const vs=visits.filter(v=>v.punto===p);const last=vs[0];
+    const s=last?score(last).total:null;const d=last?days(last.fecha):null;
+    const op=vs.reduce((n,v)=>n+actions(v).filter(a=>!a.ok).length,0);
+    const al=[];if(!last)al.push("Sin visitas registradas");else if(d>7)al.push("Visitar ya: "+d+" días");if(s!=null&&s<META)al.push("Bajo la meta");if(op)al.push(op+" acción(es) abierta(s)");
+    const c=!last||d>7||(s!=null&&s<META)?"bad":op?"warn":"ok";
+    return `<div class="pt ${c}"><h3>${esc(p)}</h3><div class="big">${pct(s)}</div><div class="muted">${last?"Última visita "+esc(fmtD(last.fecha))+" · hace "+d+" día(s)":"—"}</div>${al.length?`<div class="alert">${esc(al.join(" · "))}</div>`:`<div class="muted">Al día</div>`}</div>`}).join("");
+  const ar=AREAS.map(a=>{const xs=last30.map(v=>score(v).areas[a.id]).filter(x=>x!=null);return [a.n,xs.length?xs.reduce((p,c)=>p+c,0)/xs.length:null]});
+  $("#areaBars").innerHTML=ar.map(([n,x])=>`<div class="b"><span>${esc(n)}</span><div class="track"><div class="fill" style="width:${x==null?0:Math.round(x*100)}%;background:${x==null?"transparent":x>=META?"var(--green)":x>=.6?"var(--amber)":"var(--red)"}"></div><div class="goal"></div></div><b>${pct(x)}</b></div>`).join("");
+  renderHist();renderPend();
+}
+
+/* ---------- form ---------- */
+let form={};
+function newForm(v){
+  form=v?JSON.parse(JSON.stringify(v)):{id:"",punto:"",fecha:today(),admin:"",s:{},o:{},f:{},y:{},g:[{},{},{}],a:[],notas:""};
+  if(!v){const d=lsGet(DRAFT);if(d&&!d.id&&confirmDraft(d))form=d}
+  $("#formTitle").textContent=form.id?"Editar visita":"Nueva visita";
+  $("#fFecha").value=form.fecha;$("#fAdmin").value=form.admin||"";$("#fNotas").value=form.notas||"";$("#saveMsg").textContent="";
+  drawForm();
+}
+function confirmDraft(d){return Object.keys(d.s||{}).length||Object.keys(d.y||{}).length}
+function draft(){if(!form.id)lsSet(DRAFT,form)}
+function drawChips(){
+  $("#pointChips").innerHTML=PUNTOS.map(p=>`<button class="chip" aria-pressed="${form.punto===p}" data-pt="${esc(p)}">${esc(p)}</button>`).join("");
+}
+function itemHTML(key,label,kind){
+  const note=form.o[key]||"", fotos=form.f[key]||[];
+  const act=form.a.find(a=>a.k===key);
+  const ctrl=kind==="s"
+    ?`<div class="scale">${[1,2,3,4,5].map(n=>`<button class="s${n}" data-k="${key}" data-n="${n}" aria-pressed="${form.s[key]===n}" aria-label="${n}">${n}</button>`).join("")}<button class="icon" data-note="${key}" aria-label="Nota">Nota</button><button class="icon" data-foto="${key}" aria-label="Foto">Foto</button></div>`
+    :`<div class="yn">${[["si","Sí"],["no","No"],["na","N/A"]].map(([c,t])=>`<button class="${c}" data-k="${key}" data-y="${c}" aria-pressed="${form.y[key]===c}">${t}</button>`).join("")}<button class="icon" data-note="${key}">Nota</button><button class="icon" data-foto="${key}">Foto</button></div>`;
+  return `<div class="item" id="it-${key}"><p>${esc(label)}</p>${ctrl}
+  <div class="extra">${note||form._open===key?`<input data-o="${key}" placeholder="Observación" value="${esc(note)}">`:""}
+  ${act?`<div class="act"><input data-ar="${key}" placeholder="Responsable" value="${esc(act.r||"")}"><input type="date" data-af="${key}" value="${esc(act.f||"")}"></div>`:""}
+  ${fotos.length?`<div class="thumbs">${fotos.map(id=>`<img data-fid="${esc(id)}" alt="Foto de evidencia">`).join("")}</div>`:""}</div></div>`;
+}
+function secScore(a){const xs=a.it.map((_,i)=>form.s[a.id+i]).filter(n=>typeof n==="number");return xs.length?xs.reduce((p,c)=>p+c,0)/xs.length/5:null}
+function ynScore(g){const v=g.it.map((_,i)=>form.y[g.id+i]);const si=v.filter(x=>x==="si").length,no=v.filter(x=>x==="no").length;return si+no?si/(si+no):null}
+function drawForm(){
+  drawChips();
+  const open=new Set($$("details.sec[open]").map(d=>d.dataset.id));
+  let h=AREAS.map((a,ai)=>{const s=secScore(a);return `<details class="sec" data-id="${a.id}" ${open.has(a.id)||(!open.size&&ai===0)?"open":""}><summary>${esc(a.n)}<span class="badge ${cls(s)}" id="b-${a.id}">${pct(s)}</span></summary>${a.it.map((t,i)=>itemHTML(a.id+i,t,"s")).join("")}</details>`}).join("");
+  h+=YN.filter(g=>!g.only||g.only.includes(form.punto)).map(g=>{const s=ynScore(g);return `<details class="sec" data-id="${g.id}" ${open.has(g.id)?"open":""}><summary>${esc(g.n)}<span class="badge ${cls(s)}" id="b-${g.id}">${pct(s)}</span></summary>${g.it.map((t,i)=>itemHTML(g.id+i,t,"y")).join("")}</details>`}).join("");
+  h+=`<details class="sec" data-id="gram" ${open.has("gram")?"open":""}><summary>Gramajes<span class="badge" id="b-gram">±5%</span></summary>
+   <div class="gram muted"><span>Plato</span><span>Ficha (g)</span><span>Real (g)</span><span></span></div>
+   ${form.g.map((r,i)=>{const ok=r.ficha>0&&r.real>0?Math.abs(r.real-r.ficha)/r.ficha<=TOL:null;return `<div class="gram"><input data-g="${i}" data-gf="plato" value="${esc(r.plato||"")}" placeholder="Ej. Nachos de birria"><input type="number" inputmode="decimal" data-g="${i}" data-gf="ficha" value="${esc(r.ficha||"")}"><input type="number" inputmode="decimal" data-g="${i}" data-gf="real" value="${esc(r.real||"")}"><span class="badge ${ok==null?"":ok?"ok":"bad"}" id="g-${i}">${ok==null?"–":ok?"OK":"No"}</span></div>`}).join("")}
+   <div style="padding:8px 16px 16px"><button data-addg>+ Agregar plato</button></div></details>`;
+  $("#sections").innerHTML=h;
+  live();fillThumbs();
+}
+function live(){const s=score(form).total;$("#liveScore").textContent=pct(s);$("#liveScore").style.color=s==null?"":s>=META?"var(--green)":"var(--red)"}
+function syncAction(key){
+  const n=form.s[key];const i=form.a.findIndex(a=>a.k===key);
+  if(typeof n==="number"&&n<=2){if(i<0)form.a.push({k:key,r:"",f:"",ok:false})}
+  else if(i>=0)form.a.splice(i,1);
+}
+function label(key){for(const a of AREAS.concat(YN)){if(key.startsWith(a.id)){const i=+key.slice(a.id.length);if(a.it[i]!=null)return [a.n,a.it[i]]}}return ["",key]}
+$("#pointChips").addEventListener("click",e=>{const b=e.target.closest("[data-pt]");if(!b)return;form.punto=b.dataset.pt;draft();drawForm()});
+$("#sections").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.n){const k=b.dataset.k,n=+b.dataset.n;form.s[k]=form.s[k]===n?undefined:n;if(form.s[k]===undefined)delete form.s[k];syncAction(k);draft();drawForm();return}
+  if(b.dataset.y){const k=b.dataset.k;form.y[k]=form.y[k]===b.dataset.y?undefined:b.dataset.y;if(!form.y[k])delete form.y[k];draft();drawForm();return}
+  if(b.dataset.note){form._open=b.dataset.note;drawForm();const i=document.querySelector(`[data-o="${b.dataset.note}"]`);if(i)i.focus();return}
+  if(b.dataset.foto){pickPhoto(b.dataset.foto);return}
+  if(b.hasAttribute("data-addg")){form.g.push({});drawForm();$$("details.sec[data-id=gram]")[0].open=true}
+});
+$("#sections").addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.o){form.o[t.dataset.o]=t.value}
+  else if(t.dataset.ar){const a=form.a.find(x=>x.k===t.dataset.ar);if(a)a.r=t.value}
+  else if(t.dataset.af){const a=form.a.find(x=>x.k===t.dataset.af);if(a)a.f=t.value}
+  else if(t.dataset.g!=null){const r=form.g[+t.dataset.g];const f=t.dataset.gf;r[f]=f==="plato"?t.value:parseFloat(t.value)||0;
+    const ok=r.ficha>0&&r.real>0?Math.abs(r.real-r.ficha)/r.ficha<=TOL:null;const s=$("#g-"+t.dataset.g);s.className="badge "+(ok==null?"":ok?"ok":"bad");s.textContent=ok==null?"–":ok?"OK":"No"}
+  draft();
+});
+["fFecha","fAdmin","fNotas"].forEach(id=>$("#"+id).addEventListener("input",e=>{form[{fFecha:"fecha",fAdmin:"admin",fNotas:"notas"}[id]]=e.target.value;draft()}));
+
+/* photos */
+const fileIn=document.createElement("input");fileIn.type="file";fileIn.accept="image/*";fileIn.setAttribute("capture","environment");
+let fotoKey=null;
+function pickPhoto(k){fotoKey=k;fileIn.value="";fileIn.click()}
+fileIn.addEventListener("change",async()=>{
+  const f=fileIn.files[0];if(!f||!fotoKey)return;const k=fotoKey;
+  $("#saveMsg").textContent="Guardando foto…";
+  try{const blob=await shrink(f);const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)});
+    const id="f"+Date.now()+Math.random().toString(36).slice(2,6);await tx("fotos","readwrite",s=>s.put({id,data}));fotoCache.set(id,data);
+    (form.f[k]=form.f[k]||[]).push(id);draft();drawForm();$("#saveMsg").textContent="Foto guardada."}
+  catch(err){$("#saveMsg").textContent="No se pudo guardar la foto: "+(err&&err.message||err)}
+});
+function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=1280,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej("error"),"image/jpeg",.8);URL.revokeObjectURL(img.src)};img.onerror=()=>rej("Imagen no válida");img.src=URL.createObjectURL(file)})}
+
+$("#btnSave").addEventListener("click",async()=>{
+  if(!form.punto){$("#saveMsg").textContent="Escoge el punto primero.";window.scrollTo(0,0);return}
+  if(!Object.keys(form.s).length&&!Object.keys(form.y).length){$("#saveMsg").textContent="Califica al menos un ítem.";return}
+  form.fecha=$("#fFecha").value||today();
+  const v=JSON.parse(JSON.stringify(form));delete v._open;
+  if(!v.id){v.id="v"+Date.now();v.creado=new Date().toISOString()}
+  v.g=v.g.filter(r=>r.plato||r.ficha||r.real);
+  v.total=score(v).total;
+  $("#btnSave").disabled=true;$("#saveMsg").textContent="Guardando…";
+  try{await saveVisit(v);try{localStorage.removeItem(DRAFT)}catch(e){}form={};$("#saveMsg").textContent="";go("inicio");$("#status").textContent="Visita guardada: "+v.punto+" · "+pct(v.total)}
+  catch(err){$("#saveMsg").textContent="No se pudo guardar: "+(err&&err.message||err)+". Tu borrador sigue en este celular."}
+  $("#btnSave").disabled=false;
+});
+let cancelArm=false;
+$("#btnCancel").addEventListener("click",()=>{if(!cancelArm){cancelArm=true;$("#btnCancel").textContent="¿Seguro? Toca otra vez";setTimeout(()=>{cancelArm=false;$("#btnCancel").textContent="Descartar"},3000);return}
+  cancelArm=false;$("#btnCancel").textContent="Descartar";try{localStorage.removeItem(DRAFT)}catch(e){}form={};go("inicio")});
+
+/* ---------- history ---------- */
+$("#hFiltro").innerHTML=`<option value="">Todos</option>`+PUNTOS.map(p=>`<option>${esc(p)}</option>`).join("");
+$("#hFiltro").addEventListener("change",renderHist);
+function renderHist(){
+  const f=$("#hFiltro").value;const vs=visits.filter(v=>!f||v.punto===f);
+  $("#visList").innerHTML=vs.length?vs.map(v=>{const s=score(v).total;const op=actions(v).filter(a=>!a.ok).length;
+    return `<div class="vis"><div><h3>${esc(v.punto)}</h3><div class="muted">${esc(fmtD(v.fecha))}${v.admin?" · "+esc(v.admin):""}${op?" · "+op+" acción(es) abierta(s)":""}</div></div><span class="badge ${cls(s)}">${pct(s)}</span>
+    <div class="row" style="grid-column:1/-1"><button data-pdf="${esc(v.id)}">PDF</button><button data-edit="${esc(v.id)}">Editar</button><button data-del="${esc(v.id)}">Borrar</button></div></div>`}).join("")
+    :`<p class="muted">Todavía no hay visitas${f?" en este punto":""}.</p>`;
+}
+$("#visList").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.edit){newForm(visits.find(v=>v.id===b.dataset.edit));go("nueva")}
+  if(b.dataset.pdf){const v=visits.find(x=>x.id===b.dataset.pdf);b.textContent="Generando…";await makePdf([v],v.fecha,v.fecha,v.punto,$("#rFotos").checked);b.textContent="PDF"}
+  if(b.dataset.del){if(b.dataset.arm){b.textContent="Borrando…";try{await deleteVisit(b.dataset.del)}catch(err){b.textContent="Error"}}else{b.dataset.arm=1;b.textContent="¿Seguro?";setTimeout(()=>{delete b.dataset.arm;b.textContent="Borrar"},3000)}}
+});
+
+/* ---------- pending ---------- */
+let pf="abiertas";
+$$("[data-pf]").forEach(b=>b.addEventListener("click",()=>{pf=b.dataset.pf;$$("[data-pf]").forEach(x=>x.setAttribute("aria-pressed",x===b));renderPend()}));
+function renderPend(){
+  const rows=[];visits.forEach(v=>actions(v).forEach((a,i)=>{if(pf==="todas"||!a.ok)rows.push({v,a,i})}));
+  rows.sort((x,y)=>(x.a.f||"9999").localeCompare(y.a.f||"9999"));
+  $("#pendList").innerHTML=rows.length?rows.map(({v,a,i})=>{const [ar,it]=label(a.k);const venc=a.f&&!a.ok&&a.f<today();
+    return `<div class="pend ${a.ok?"done":""}"><input type="checkbox" aria-label="Resuelta" data-pv="${esc(v.id)}" data-pi="${i}" ${a.ok?"checked":""}><div><b>${esc(it)}</b><div class="muted">${esc(v.punto)} · ${esc(ar)} · visita ${esc(fmtD(v.fecha))}</div><div class="muted">${a.r?"Responsable: "+esc(a.r):"Sin responsable"}${a.f?" · compromiso "+esc(fmtD(a.f)):""}${venc?` · <b style="color:var(--red)">Vencida</b>`:""}</div>${v.o?.[a.k]?`<div class="muted">“${esc(v.o[a.k])}”</div>`:""}</div></div>`}).join("")
+    :`<p class="muted">${pf==="abiertas"?"No hay acciones abiertas.":"Todavía no hay acciones."}</p>`;
+}
+$("#pendList").addEventListener("change",async e=>{
+  const t=e.target;if(!t.dataset.pv)return;const v=visits.find(x=>x.id===t.dataset.pv);
+  const a=JSON.parse(JSON.stringify(v.a));a[+t.dataset.pi].ok=t.checked;a[+t.dataset.pi].cerrada=t.checked?today():"";
+  try{await patchVisit(v.id,{a})}catch(err){t.checked=!t.checked;$("#status").textContent="No se pudo actualizar: "+(err&&err.message||err)}
+});
+
+/* ---------- report form ---------- */
+const PER=[["semana","Esta semana"],["mes","Este mes"],["30","Últimos 30 días"],["libre","Fechas libres"]];
+$("#periodChips").innerHTML=PER.map(([k,t])=>`<button class="chip" data-per="${k}" aria-pressed="${k==="semana"}">${t}</button>`).join("");
+$("#rPunto").innerHTML=`<option value="">Los 7 puntos</option>`+PUNTOS.map(p=>`<option>${esc(p)}</option>`).join("");
+function setPer(k){
+  const d=parseD(today());let a=new Date(d);
+  if(k==="semana"){const w=(d.getDay()+6)%7;a.setDate(d.getDate()-w)}
+  else if(k==="mes"){a=new Date(d.getFullYear(),d.getMonth(),1)}
+  else if(k==="30"){a.setDate(d.getDate()-29)}
+  else return;
+  const f=x=>x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate());
+  $("#rDesde").value=f(a);$("#rHasta").value=today();
+}
+setPer("semana");
+$("#periodChips").addEventListener("click",e=>{const b=e.target.closest("[data-per]");if(!b)return;$$("[data-per]").forEach(x=>x.setAttribute("aria-pressed",x===b));setPer(b.dataset.per)});
+$("#btnPdf").addEventListener("click",async()=>{
+  const a=$("#rDesde").value,b=$("#rHasta").value,p=$("#rPunto").value;
+  if(!a||!b){$("#pdfMsg").textContent="Escoge las fechas.";return}
+  const vs=visits.filter(v=>v.fecha>=a&&v.fecha<=b&&(!p||v.punto===p));
+  if(!vs.length){$("#pdfMsg").textContent="No hay visitas en ese periodo.";return}
+  $("#btnPdf").disabled=true;await makePdf(vs,a,b,p,$("#rFotos").checked);$("#btnPdf").disabled=false;
+});
+
+/* ---------- PDF ---------- */
+let lastPdf=null;
+function canShareFiles(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File([""],"a.pdf",{type:"application/pdf"})]}))}catch(e){return false}}
+function downloadBlob(blob,name){const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+$("#btnShare").addEventListener("click",async()=>{if(!lastPdf)return;try{await navigator.share({files:[new File([lastPdf.blob],lastPdf.name,{type:"application/pdf"})],title:lastPdf.name})}catch(e){if(e&&e.name!=="AbortError")$("#pdfMsg").textContent="No se pudo compartir: "+e.message}});
+$("#btnDown").addEventListener("click",()=>{if(lastPdf)downloadBlob(lastPdf.blob,lastPdf.name)});
+$("#btnView").addEventListener("click",()=>{if(lastPdf){const u=URL.createObjectURL(lastPdf.blob);window.open(u,"_blank")}});
+async function blobToData(id){try{return await fotoData(id)}catch(e){return null}}
+const RGB={ink:[17,20,24],soft:[91,99,107],line:[227,230,234],card:[245,246,248],red:[230,38,31],green:[0,160,90],amber:[255,180,0],blue:[10,92,255]};
+const colFor=x=>x==null?RGB.line:x>=META?RGB.green:x>=.6?RGB.amber:RGB.red;
+async function makePdf(vs,from,to,punto,fotos){
+  const msg=$("#pdfMsg");msg.textContent="Armando el informe…";
+  if(!window.jspdf){msg.textContent="No cargó el generador de PDF. Revisa la conexión y vuelve a abrir la app.";return}
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});
+  const W=210,M=14;let y=0;
+  const fill=c=>doc.setFillColor(...c), txt=c=>doc.setTextColor(...c), stroke=c=>doc.setDrawColor(...c);
+  const T=(s,x,yy,o)=>doc.text(String(s),x,yy,o);
+  const need=h=>{if(y+h>282){doc.addPage();y=18}};
+  const head=(t,h=14)=>{y+=3;need(h);doc.setFont("helvetica","bold");doc.setFontSize(13);txt(RGB.ink);T(t,M,y);y+=2;fill(RGB.red);doc.rect(M,y,24,1.2,"F");y+=7};
+  vs=[...vs].sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  const S=vs.map(v=>({v,sc:score(v)}));
+  // cover band
+  fill(RGB.ink);doc.rect(0,0,W,40,"F");
+  stroke(RGB.red);doc.setLineWidth(3);doc.line(150,8,195,8);doc.line(195,8,205,18);
+  stroke(RGB.amber);doc.line(140,15,185,15);doc.line(185,15,195,25);
+  txt([255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(22);T("Informe de supervisión",M,20);
+  doc.setFont("helvetica","normal");doc.setFontSize(11);txt([199,205,211]);
+  T((punto||"Don Ramón · Kyoshi · Vroosh")+"   |   "+(from===to?fmtD(from):fmtD(from)+" al "+fmtD(to)),M,29);
+  T($("#rAutor").value||"",M,35);
+  y=50;
+  // KPIs
+  const tot=S.map(s=>s.sc.total).filter(x=>x!=null);const avg=tot.length?tot.reduce((p,c)=>p+c,0)/tot.length:null;
+  const acts=vs.flatMap(v=>actions(v).map(a=>({v,a})));const open=acts.filter(x=>!x.a.ok);
+  const pts=new Set(vs.map(v=>v.punto));
+  const K=[["Visitas",vs.length],["Puntaje promedio",pct(avg)],["Puntos visitados",pts.size+(punto?"":"/7")],["Acciones abiertas",open.length]];
+  const kw=(W-2*M-9)/4;
+  K.forEach(([k,v],i)=>{const x=M+i*(kw+3);fill(RGB.card);doc.roundedRect(x,y,kw,22,2,2,"F");txt(i===1?colFor(avg):RGB.ink);doc.setFont("helvetica","bold");doc.setFontSize(18);T(v,x+4,y+11);doc.setFont("helvetica","normal");doc.setFontSize(9);txt(RGB.soft);T(k,x+4,y+18)});
+  y+=30;
+  // finding line
+  const byP=PUNTOS.map(p=>{const xs=S.filter(s=>s.v.punto===p).map(s=>s.sc.total).filter(x=>x!=null);return {p,n:S.filter(s=>s.v.punto===p).length,avg:xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null}}).filter(r=>r.n);
+  const below=byP.filter(r=>r.avg!=null&&r.avg<META).map(r=>r.p);
+  doc.setFont("helvetica","bold");doc.setFontSize(11);txt(RGB.ink);
+  const finding=avg==null?"Sin calificaciones en el periodo.":below.length?`Promedio ${pct(avg)}. Bajo la meta de 80%: ${below.join(", ")}.`:`Promedio ${pct(avg)}. Todos los puntos visitados cumplen la meta de 80%.`;
+  const fl=doc.splitTextToSize(finding,W-2*M);T(fl,M,y);y+=fl.length*5+4;
+  // chart: score by point
+  head("Puntaje por punto");
+  const bar=(lab,x,yy,val,lw=42)=>{doc.setFont("helvetica","normal");doc.setFontSize(9);txt(RGB.ink);T(lab,M,yy+3.5);const bw=W-2*M-lw-14;fill(RGB.card);doc.rect(M+lw,yy,bw,5,"F");if(val!=null){fill(colFor(val));doc.rect(M+lw,yy,bw*Math.min(1,val),5,"F")}stroke(RGB.ink);doc.setLineWidth(.4);doc.line(M+lw+bw*META,yy-1,M+lw+bw*META,yy+6);doc.setFont("helvetica","bold");T(pct(val),W-M,yy+3.8,{align:"right"})};
+  byP.forEach(r=>{need(8);bar(r.p+" ("+r.n+")",0,y,r.avg);y+=8});
+  doc.setFont("helvetica","normal");doc.setFontSize(8);txt(RGB.soft);T("Línea vertical: meta 80%. Entre paréntesis: número de visitas.",M,y+2);y+=8;
+  // chart: by area
+  head("Puntaje por área");
+  AREAS.forEach(a=>{const xs=S.map(s=>s.sc.areas[a.id]).filter(x=>x!=null);need(8);bar(a.n,0,y,xs.length?xs.reduce((p,c)=>p+c,0)/xs.length:null);y+=8});
+  const ynAv=YN.map(g=>{const xs=S.map(s=>s.sc.yn[g.id]).filter(x=>x!=null);return [g.n,xs.length?xs.reduce((p,c)=>p+c,0)/xs.length:null]}).filter(r=>r[1]!=null);
+  const gr=S.map(s=>s.sc.gram).filter(x=>x!=null);if(gr.length)ynAv.push(["Gramajes",gr.reduce((p,c)=>p+c,0)/gr.length]);
+  if(ynAv.length){y+=2;ynAv.forEach(([n,x])=>{need(8);bar(n+" (cumple)",0,y,x);y+=8})}
+  // trend
+  if(S.length>=3){
+    head("Tendencia del puntaje",62);
+    const cx=M+8,cw=W-2*M-10,ch=40,cy=y;
+    stroke(RGB.line);doc.setLineWidth(.2);[0,.5,1].forEach(t=>{const yy=cy+ch-ch*t;doc.line(cx,yy,cx+cw,yy);doc.setFontSize(7);txt(RGB.soft);T(Math.round(t*100)+"%",cx-2,yy+1,{align:"right"})});
+    stroke(RGB.ink);doc.setLineDashPattern([1,1],0);const gy=cy+ch-ch*META;doc.line(cx,gy,cx+cw,gy);doc.setLineDashPattern([],0);
+    const pts2=S.filter(s=>s.sc.total!=null).map((s,i,arr)=>[cx+(arr.length===1?cw/2:cw*i/(arr.length-1)),cy+ch-ch*s.sc.total,s]);
+    stroke(RGB.blue);doc.setLineWidth(.8);for(let i=1;i<pts2.length;i++)doc.line(pts2[i-1][0],pts2[i-1][1],pts2[i][0],pts2[i][1]);
+    pts2.forEach(([x,yy,s])=>{fill(colFor(s.sc.total));doc.circle(x,yy,1.3,"F")});
+    txt(RGB.soft);doc.setFontSize(7);T(fmtD(S[0].v.fecha),cx,cy+ch+5);T(fmtD(S[S.length-1].v.fecha),cx+cw,cy+ch+5,{align:"right"});
+    y=cy+ch+10;
+  }
+  // summary table
+  head("Resumen por punto",26);
+  const cols=[["Punto",M],["Visitas",M+50],["Promedio",M+70],["Última",M+92],["Área más débil",M+118]];
+  const th=()=>{fill(RGB.ink);doc.rect(M,y-4,W-2*M,6.5,"F");txt([255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(9);cols.forEach(([c,x])=>T(c,x+1.5,y));y+=6};
+  th();
+  byP.forEach(r=>{need(7);const vv=S.filter(s=>s.v.punto===r.p);const ar=AREAS.map(a=>{const xs=vv.map(s=>s.sc.areas[a.id]).filter(x=>x!=null);return [a.n,xs.length?xs.reduce((p,c)=>p+c,0)/xs.length:null]}).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1])[0];
+    doc.setFont("helvetica","normal");doc.setFontSize(9);txt(RGB.ink);
+    T(r.p,M+1.5,y);T(r.n,M+51.5,y);txt(colFor(r.avg));doc.setFont("helvetica","bold");T(pct(r.avg),M+71.5,y);doc.setFont("helvetica","normal");txt(RGB.ink);T(fmtD(vv[vv.length-1].v.fecha),M+93.5,y);T(ar?ar[0]+" ("+pct(ar[1])+")":"–",M+119.5,y);
+    stroke(RGB.line);doc.setLineWidth(.2);doc.line(M,y+2.5,W-M,y+2.5);y+=7});
+  y+=4;
+  // actions
+  head("Plan de acción ("+open.length+" abiertas de "+acts.length+")");
+  if(!acts.length){doc.setFont("helvetica","normal");doc.setFontSize(9);txt(RGB.soft);T("No hubo ítems calificados con 1 o 2.",M,y);y+=8}
+  acts.sort((a,b)=>(a.a.ok-b.a.ok)||(a.a.f||"9").localeCompare(b.a.f||"9")).forEach(({v,a})=>{
+    const [ar,it]=label(a.k);const line=`${it} — ${v.punto}, ${ar}`;const sub=`${a.r?"Responsable: "+a.r:"Sin responsable"}${a.f?" · compromiso "+fmtD(a.f):""}${v.o?.[a.k]?" · "+v.o[a.k]:""}`;
+    const l1=doc.splitTextToSize(line,W-2*M-30),l2=doc.splitTextToSize(sub,W-2*M-30);need((l1.length+l2.length)*4.2+4);
+    fill(a.ok?RGB.green:(a.f&&a.f<today()?RGB.red:RGB.amber));doc.roundedRect(M,y-3.5,22,5.5,1,1,"F");txt(a.ok?[255,255,255]:a.f&&a.f<today()?[255,255,255]:RGB.ink);doc.setFont("helvetica","bold");doc.setFontSize(7.5);T(a.ok?"RESUELTA":a.f&&a.f<today()?"VENCIDA":"ABIERTA",M+11,y,{align:"center"});
+    txt(RGB.ink);doc.setFontSize(9);T(l1,M+26,y);doc.setFont("helvetica","normal");txt(RGB.soft);doc.setFontSize(8.5);T(l2,M+26,y+l1.length*4.2);y+=(l1.length+l2.length)*4.2+3});
+  // per visit detail
+  for(const {v,sc} of S){
+    doc.addPage();y=0;fill(RGB.ink);doc.rect(0,0,W,24,"F");txt([255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(16);T(v.punto,M,12);doc.setFont("helvetica","normal");doc.setFontSize(10);txt([199,205,211]);T(fmtD(v.fecha)+(v.admin?"  ·  Administrador: "+v.admin:""),M,19);
+    fill(colFor(sc.total));doc.roundedRect(W-M-30,6,30,13,2,2,"F");txt(sc.total!=null&&sc.total>=.6&&sc.total<META?RGB.ink:[255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(16);T(pct(sc.total),W-M-15,15,{align:"center"});
+    y=34;head("Resultado por área");
+    AREAS.forEach(a=>{if(sc.areas[a.id]==null)return;need(8);bar(a.n,0,y,sc.areas[a.id]);y+=8});
+    YN.forEach(g=>{if(sc.yn[g.id]==null)return;need(8);bar(g.n+" (cumple)",0,y,sc.yn[g.id]);y+=8});
+    if(sc.gram!=null){need(8);bar("Gramajes (cumple)",0,y,sc.gram);y+=8}
+    const bad=[];AREAS.forEach(a=>a.it.forEach((t,i)=>{const n=v.s?.[a.id+i];if(typeof n==="number"&&n<=2)bad.push([a.n,t,n+"/5",v.o?.[a.id+i]])}));
+    YN.forEach(g=>g.it.forEach((t,i)=>{if(v.y?.[g.id+i]==="no")bad.push([g.n,t,"No",v.o?.[g.id+i]])}));
+    y+=3;head("Hallazgos ("+bad.length+")");
+    if(!bad.length){doc.setFont("helvetica","normal");doc.setFontSize(9);txt(RGB.soft);T("Sin ítems en 1, 2 o No.",M,y);y+=7}
+    bad.forEach(([ar,t,n,o])=>{const l=doc.splitTextToSize(t+(o?" — "+o:""),W-2*M-46);need(l.length*4.2+3);doc.setFont("helvetica","bold");doc.setFontSize(9);txt(RGB.red);T(n,M,y);txt(RGB.ink);doc.setFont("helvetica","normal");txt(RGB.soft);T(ar,M+12,y);txt(RGB.ink);T(l,M+46,y);y+=l.length*4.2+2});
+    const obs=AREAS.concat(YN).flatMap(a=>a.it.map((t,i)=>[t,v.o?.[a.id+i],v.s?.[a.id+i]??v.y?.[a.id+i]])).filter(x=>x[1]&&!(typeof x[2]==="number"&&x[2]<=2)&&x[2]!=="no");
+    if(obs.length){y+=3;head("Otras observaciones");obs.forEach(([t,o])=>{const l=doc.splitTextToSize(t+": "+o,W-2*M);need(l.length*4.2+2);doc.setFont("helvetica","normal");doc.setFontSize(9);txt(RGB.ink);T(l,M,y);y+=l.length*4.2+2})}
+    if((v.g||[]).length){y+=3;head("Gramajes");doc.setFontSize(9);
+      v.g.forEach(r=>{need(6);const ok=r.ficha>0&&r.real>0?Math.abs(r.real-r.ficha)/r.ficha<=TOL:null;const dv=r.ficha>0&&r.real>0?Math.round((r.real-r.ficha)/r.ficha*100):null;
+        doc.setFont("helvetica","normal");txt(RGB.ink);T(r.plato||"—",M,y);T("Ficha "+(r.ficha||"–")+" g",M+80,y);T("Real "+(r.real||"–")+" g",M+110,y);txt(ok==null?RGB.soft:ok?RGB.green:RGB.red);doc.setFont("helvetica","bold");T(dv==null?"–":(dv>0?"+":"")+dv+"% "+(ok?"OK":"No"),W-M,y,{align:"right"});y+=6})}
+    if(v.notas){y+=3;head("Observación general");const l=doc.splitTextToSize(v.notas,W-2*M);need(l.length*4.5);doc.setFont("helvetica","normal");doc.setFontSize(9.5);txt(RGB.ink);T(l,M,y);y+=l.length*4.5+3}
+    if(fotos){const ids=Object.entries(v.f||{}).flatMap(([k,a])=>a.map(id=>[k,id])).slice(0,9);
+      if(ids.length){y+=3;head("Fotos de evidencia");const pw=(W-2*M-8)/3,ph=pw*0.75;let i=0;
+        for(const [k,id] of ids){msg.textContent="Agregando fotos…";const d=await blobToData(id);if(!d)continue;if(i%3===0){need(ph+9)}const x=M+(i%3)*(pw+4);try{doc.addImage(d,"JPEG",x,y,pw,ph)}catch(e){}doc.setFontSize(7.5);txt(RGB.soft);doc.setFont("helvetica","normal");T(doc.splitTextToSize(label(k)[1],pw)[0],x,y+ph+3.5);i++;if(i%3===0)y+=ph+8}
+        if(i%3)y+=ph+8}}
+  }
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(8);txt(RGB.soft);T("Informe de supervisión · "+fmtD(today()),M,292);T("Página "+i+" de "+n,W-M,292,{align:"right"})}
+  const name="Informe supervision "+(punto?punto+" ":"")+from+(from===to?"":" a "+to)+".pdf";
+  lastPdf={blob:doc.output("blob"),name};
+  msg.textContent="Listo: "+name;
+  $("#btnShare").hidden=!canShareFiles();
+  $("#pdfOut").hidden=false;
+  go("reporte");
+}
+
+/* ---------- backup ---------- */
+$("#btnBackup").addEventListener("click",async()=>{
+  $("#bkMsg").textContent="Preparando copia…";
+  try{const fotos=await getAll("fotos");const data=JSON.stringify({app:"supervision",v:1,fecha:today(),visitas:visits,fotos});
+    downloadBlob(new Blob([data],{type:"application/json"}),"Copia supervision "+today()+".json");
+    $("#bkMsg").textContent="Copia lista: "+visits.length+" visitas y "+fotos.length+" fotos."}
+  catch(e){$("#bkMsg").textContent="No se pudo crear la copia: "+e.message}
+});
+const bkIn=document.createElement("input");bkIn.type="file";bkIn.accept="application/json,.json";
+$("#btnRestore").addEventListener("click",()=>{bkIn.value="";bkIn.click()});
+bkIn.addEventListener("change",async()=>{
+  const f=bkIn.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(d.app!=="supervision")throw new Error("El archivo no es una copia de esta app");
+    await tx("fotos","readwrite",s=>(d.fotos||[]).forEach(x=>{if(x&&typeof x.id==="string"&&typeof x.data==="string"&&x.data.startsWith("data:image/"))s.put({id:x.id,data:x.data})}));
+    await tx("visitas","readwrite",s=>(d.visitas||[]).forEach(v=>{if(v&&typeof v.id==="string")s.put(v)}));
+    visits=await getAll("visitas");render();$("#bkMsg").textContent="Copia importada: "+(d.visitas||[]).length+" visitas."}
+  catch(e){$("#bkMsg").textContent="No se pudo importar: "+e.message}
+});
+
+/* ---------- install hint ---------- */
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+let deferred=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;const p=$("#install");p.hidden=false;p.innerHTML='<button class="blue" id="btnInstall">Instalar en el celular</button>';$("#btnInstall").addEventListener("click",async()=>{deferred.prompt();await deferred.userChoice;p.hidden=true})});
+if(!standalone&&/iphone|ipad/i.test(navigator.userAgent)){const p=$("#install");p.hidden=false;p.textContent="Para instalarla: toca Compartir y luego “Agregar a inicio”."}
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+/* ---------- boot ---------- */
+render();
+(async()=>{
+  try{idb=await openDB();visits=await getAll("visitas");$("#status").textContent=visits.length+" visita(s) guardada(s) en este celular";render()}
+  catch(e){$("#status").textContent="No se pudo abrir el almacenamiento del celular: "+(e&&e.message||e)}
+})();
+}
+</script>
+</body>
+</html>

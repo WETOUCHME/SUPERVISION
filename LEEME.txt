@@ -1,0 +1,28 @@
+SUPERVISIÓN DE PUNTOS - App instalable (PWA)
+
+Archivos (súbelos todos juntos, en la misma carpeta):
+  index.html, manifest.json, sw.js, jspdf.umd.min.js, icon-180.png, icon-192.png, icon-512.png
+
+La app necesita estar publicada en una dirección https para poder instalarse.
+
+OPCIÓN A - GitHub Pages (gratis, permanente)
+ 1. En github.com crea un repositorio nuevo, por ejemplo "supervision".
+ 2. Add file > Upload files > arrastra los 7 archivos > Commit changes.
+ 3. Settings > Pages > Source: "Deploy from a branch" > Branch: main / (root) > Save.
+ 4. En 1-2 minutos queda en: https://TU-USUARIO.github.io/supervision/
+    Si el repositorio es público, cualquiera con el link puede abrir la app,
+    pero NO ve tus datos: las visitas y fotos solo existen en tu celular.
+
+OPCIÓN B - Netlify (gratis)
+ 1. Entra a app.netlify.com/drop, crea una cuenta gratis.
+ 2. Arrastra la carpeta con los 7 archivos. Te da una dirección https.
+
+INSTALAR EN EL CELULAR
+ - Android (Chrome): abre la dirección > botón "Instalar en el celular" o menú ⋮ > "Instalar app".
+ - iPhone (Safari): abre la dirección > Compartir > "Agregar a inicio".
+
+IMPORTANTE
+ - Los datos quedan solo en ese celular. Usa "Exportar copia" (en Informe PDF)
+   cada semana y guarda el archivo en Drive o en tu correo.
+ - Si borras los datos del navegador o desinstalas la app, se pierden las visitas
+   que no estén en una copia.
