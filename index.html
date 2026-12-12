@@ -213,9 +213,10 @@ details.sec summary::-webkit-details-marker{display:none}
 {
 const PUNTOS=["DR Pereira","DR Villamaría","DR Las Palmas","DR La Florida","Playground","Kyoshi","Vroosh"];
 const AREAS=[
- {id:"salon",n:"Fachada y salón",it:["Fachada, aviso y entrada limpios","Mesas, sillas y pisos limpios","Iluminación y música adecuadas","Decoración completa y sin daños","Menús limpios y actualizados"]},
+ {id:"local",n:"Local y mostrador",plaza:"only",it:["Aviso y menú visibles y en buen estado","Mostrador y caja limpios y ordenados","Zona de entrega organizada","Empaques y presentación para llevar","Mesas cercanas de la plazoleta limpias (si les corresponde)"]},
+ {id:"salon",n:"Fachada y salón",plaza:"no",it:["Fachada, aviso y entrada limpios","Mesas, sillas y pisos limpios","Iluminación y música adecuadas","Decoración completa y sin daños","Menús limpios y actualizados"]},
  {id:"cocina",n:"Cocina",it:["Orden y limpieza de la línea","Mise en place completo antes de abrir","Uniforme, gorro y tapabocas","Neveras ordenadas y rotuladas","Manejo de residuos y canecas"]},
- {id:"banos",n:"Baños",it:["Limpieza y olor","Papel, jabón y toallas disponibles","Planilla de aseo diligenciada"]},
+ {id:"banos",n:"Baños",plaza:"no",it:["Limpieza y olor","Papel, jabón y toallas disponibles","Planilla de aseo diligenciada"]},
  {id:"personal",n:"Personal",it:["Turno completo según lo programado","Presentación personal y uniforme","Puntualidad","Actitud y trabajo en equipo"]},
  {id:"servicio",n:"Servicio",it:["Saludo y atención al cliente","Tiempos de salida de platos","Presentación de platos según ficha","Manejo de quejas"]},
  {id:"seguridad",n:"Cámaras y seguridad",it:["Cámaras de cocina grabando","Extintores vigentes y a la vista","Botiquín completo"]},
@@ -228,6 +229,8 @@ const YN=[
  {id:"energia",n:"Energía y materiales",it:["Luces apagadas en zonas sin uso","Equipos sin uso apagados","Neveras con empaques en buen estado","Desechables y aseo con stock suficiente"]}
 ];
 const META=0.8, TOL=0.05;
+const PLAZA=["DR La Florida","Kyoshi","Vroosh"];
+const areasFor=p=>{const pz=PLAZA.includes(p);return AREAS.filter(a=>!a.plaza||(a.plaza==="only"?pz:!pz))};
 const BR={dr:{n:"Don Ramón",c:"#3B0E4F",a:"#FFAD00",cls:"logo-dr",img:"logo-donramon-sq.jpg",rgb:[59,14,79],arg:[255,173,0]},
  ky:{n:"Kyoshi",c:"#151515",a:"#548235",cls:"logo-ky",img:"logo-kyoshi.png",rgb:[21,21,21],arg:[84,130,53]},
  vr:{n:"Vroosh",c:"#293289",a:"#E85E1A",cls:"logo-vr",img:"logo-vroosh.png",rgb:[41,50,137],arg:[232,94,26]}};
@@ -301,7 +304,9 @@ function render(){
     const co=coOf(p);const gh=co!==lastCo?`<div class="grp">${esc(BR[co].n)}</div>`:"";lastCo=co;
     return gh+`<div class="pt ${c}">${lg(p)}<h3>${esc(p.replace(/^DR /,""))}</h3><div class="big">${pct(s)}</div><div class="muted">${last?"Última: "+esc(fmtD(last.fecha))+" · hace "+d+" d":"Sin visitas"}</div><div class="meta">${al.length?`<div class="alert">${esc(al.join(" · "))}</div>`:`<div class="muted" style="color:var(--green);font-weight:600">Al día</div>`}</div></div>`}).join("");
   const ar=AREAS.map(a=>{const xs=last30.map(v=>score(v).areas[a.id]).filter(x=>x!=null);return [a.n,xs.length?xs.reduce((p,c)=>p+c,0)/xs.length:null]});
-  $("#areaBars").innerHTML=ar.map(([n,x])=>`<div class="b"><span>${esc(n)}</span><div class="track"><div class="fill" style="width:${x==null?0:Math.round(x*100)}%;background:${x==null?"transparent":x>=META?"var(--green)":x>=.6?"var(--amber)":"var(--red)"}"></div><div class="goal"></div></div><b>${pct(x)}</b></div>`).join("");
+  const arD=ar.filter(r=>r[1]!=null);
+  $("#areaBars").innerHTML=arD.length?"":`<p class="muted">Aparecen cuando registres visitas.</p>`;
+  $("#areaBars").innerHTML+=arD.map(([n,x])=>`<div class="b"><span>${esc(n)}</span><div class="track"><div class="fill" style="width:${x==null?0:Math.round(x*100)}%;background:${x==null?"transparent":x>=META?"var(--green)":x>=.6?"var(--amber)":"var(--red)"}"></div><div class="goal"></div></div><b>${pct(x)}</b></div>`).join("");
   renderHist();renderPend();
 }
 
@@ -336,7 +341,7 @@ function ynScore(g){const v=g.it.map((_,i)=>form.y[g.id+i]);const si=v.filter(x=
 function drawForm(){
   drawChips();
   const open=new Set($$("details.sec[open]").map(d=>d.dataset.id));
-  let h=AREAS.map((a,ai)=>{const s=secScore(a);return `<details class="sec" data-id="${a.id}" ${open.has(a.id)||(!open.size&&ai===0)?"open":""}><summary>${esc(a.n)}<span class="badge ${cls(s)}" id="b-${a.id}">${pct(s)}</span></summary>${a.it.map((t,i)=>itemHTML(a.id+i,t,"s")).join("")}</details>`}).join("");
+  let h=(form.punto&&PLAZA.includes(form.punto)?`<p class="muted">Punto de plazoleta de comidas: no se evalúan salón ni baños propios.</p>`:"")+areasFor(form.punto).map((a,ai)=>{const s=secScore(a);return `<details class="sec" data-id="${a.id}" ${open.has(a.id)||(!areasFor(form.punto).some(x=>open.has(x.id))&&ai===0)?"open":""}><summary>${esc(a.n)}<span class="badge ${cls(s)}" id="b-${a.id}">${pct(s)}</span></summary>${a.it.map((t,i)=>itemHTML(a.id+i,t,"s")).join("")}</details>`}).join("");
   h+=YN.filter(g=>!g.only||g.only.includes(form.punto)).map(g=>{const s=ynScore(g);return `<details class="sec" data-id="${g.id}" ${open.has(g.id)?"open":""}><summary>${esc(g.n)}<span class="badge ${cls(s)}" id="b-${g.id}">${pct(s)}</span></summary>${g.it.map((t,i)=>itemHTML(g.id+i,t,"y")).join("")}</details>`}).join("");
   h+=`<details class="sec" data-id="gram" ${open.has("gram")?"open":""}><summary>Gramajes<span class="badge" id="b-gram">±5%</span></summary>
    <div class="gram muted"><span>Plato</span><span>Ficha (g)</span><span>Real (g)</span><span></span></div>
@@ -511,7 +516,7 @@ async function makePdf(vs,from,to,punto,fotos){
   doc.setFont("helvetica","normal");doc.setFontSize(8);txt(RGB.soft);T("Línea vertical: meta 80%. Entre paréntesis: número de visitas.",M,y+2);y+=8;
   // chart: by area
   head("Puntaje por área");
-  AREAS.forEach(a=>{const xs=S.map(s=>s.sc.areas[a.id]).filter(x=>x!=null);need(8);bar(a.n,0,y,xs.length?xs.reduce((p,c)=>p+c,0)/xs.length:null);y+=8});
+  AREAS.forEach(a=>{const xs=S.map(s=>s.sc.areas[a.id]).filter(x=>x!=null);if(!xs.length)return;need(8);bar(a.n,0,y,xs.reduce((p,c)=>p+c,0)/xs.length);y+=8});
   const ynAv=YN.map(g=>{const xs=S.map(s=>s.sc.yn[g.id]).filter(x=>x!=null);return [g.n,xs.length?xs.reduce((p,c)=>p+c,0)/xs.length:null]}).filter(r=>r[1]!=null);
   const gr=S.map(s=>s.sc.gram).filter(x=>x!=null);if(gr.length)ynAv.push(["Gramajes",gr.reduce((p,c)=>p+c,0)/gr.length]);
   if(ynAv.length){y+=2;ynAv.forEach(([n,x])=>{need(8);bar(n+" (cumple)",0,y,x);y+=8})}
