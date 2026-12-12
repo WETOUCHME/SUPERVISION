@@ -189,7 +189,7 @@ details.sec summary::-webkit-details-marker{display:none}
     <div class="field"><label for="rHasta">Hasta</label><input type="date" id="rHasta"></div>
   </div>
   <div class="field"><label for="rPunto">Puntos</label><select id="rPunto"></select></div>
-  <div class="field"><label for="rAutor">Elaborado por</label><input id="rAutor" value="Jesús Guevara · Supervisor de operaciones"></div>
+  <div class="field"><label for="rAutor">Elaborado por</label><input id="rAutor" value="Jesús Guevara · Supervisor"></div>
   <div class="field"><label><input type="checkbox" id="rFotos" checked style="width:auto"> Incluir fotos</label></div>
   <div class="row"><button class="primary" id="btnPdf">Generar PDF</button></div>
   <p id="pdfMsg" class="muted"></p>
@@ -234,6 +234,8 @@ const areasFor=p=>{const pz=PLAZA.includes(p);return AREAS.filter(a=>!a.plaza||(
 const BR={dr:{n:"Don Ramón",c:"#3B0E4F",a:"#FFAD00",cls:"logo-dr",img:"logo-donramon-sq.jpg",rgb:[59,14,79],arg:[255,173,0]},
  ky:{n:"Kyoshi",c:"#151515",a:"#548235",cls:"logo-ky",img:"logo-kyoshi.png",rgb:[21,21,21],arg:[84,130,53]},
  vr:{n:"Vroosh",c:"#293289",a:"#E85E1A",cls:"logo-vr",img:"logo-vroosh.png",rgb:[41,50,137],arg:[232,94,26]}};
+const SEDE={"DR Pereira":"Pereira","DR Villamaría":"Villamaría","DR Las Palmas":"Las Palmas","DR La Florida":"La Florida","Playground":"Playground La Florida","Kyoshi":"La Florida","Vroosh":"La Florida"};
+const place=p=>BR[coOf(p)].n+" · "+SEDE[p];
 const coOf=p=>p==="Kyoshi"?"ky":p==="Vroosh"?"vr":"dr";
 const lg=p=>{const b=BR[coOf(p)];return `<i class="lg ${b.cls}">${b.img?"":"V"}</i>`};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -483,17 +485,19 @@ async function makePdf(vs,from,to,punto,fotos){
   const fill=c=>doc.setFillColor(...c), txt=c=>doc.setTextColor(...c), stroke=c=>doc.setDrawColor(...c);
   const T=(s,x,yy,o)=>doc.text(String(s),x,yy,o);
   const need=h=>{if(y+h>282){doc.addPage();y=18}};
-  const head=(t,h=14)=>{y+=3;need(h);doc.setFont("helvetica","bold");doc.setFontSize(13);txt(RGB.brand);T(t,M,y);y+=2;fill(RGB.gold);doc.rect(M,y,24,1.4,"F");y+=7};
+  let HB=RGB.brand,HA=RGB.gold;
+  const head=(t,h=14)=>{y+=3;need(h);doc.setFont("helvetica","bold");doc.setFontSize(13);txt(HB);T(t,M,y);y+=2;fill(HA);doc.rect(M,y,24,1.4,"F");y+=7};
   vs=[...vs].sort((a,b)=>a.fecha.localeCompare(b.fecha));
   const S=vs.map(v=>({v,sc:score(v)}));
   // cover band
   const logos={};for(const k of ["dr","ky","vr"]){logos[k]=await imgData(BR[k].img)}
-  fill(RGB.brand);doc.rect(0,0,W,40,"F");fill(RGB.gold);doc.rect(0,40,W,2.5,"F");
-  if(logos.dr)doc.addImage(logos.dr,"JPEG",W-M-28,6,28,28);
+  const cos=["dr","ky","vr"].filter(c=>vs.some(v=>coOf(v.punto)===c));const mainCo=cos.length===1?cos[0]:"dr";const MB=BR[mainCo];HB=MB.rgb;HA=MB.arg;
+  const scope=cos.map(c=>{const sedes=[...new Set(vs.filter(v=>coOf(v.punto)===c).map(v=>SEDE[v.punto]))];return BR[c].n+" · "+sedes.join(", ")}).join("   /   ");
+  fill(MB.rgb);doc.rect(0,0,W,40,"F");fill(MB.arg);doc.rect(0,40,W,2.5,"F");
+  if(cos.length===1&&logos[mainCo]){const isDr=mainCo==="dr";fill([255,255,255]);if(!isDr)doc.roundedRect(W-M-40,7,40,26,2,2,"F");try{if(isDr)doc.addImage(logos.dr,"JPEG",W-M-28,6,28,28);else doc.addImage(logos[mainCo],"PNG",W-M-38,8,36,24)}catch(e){}}
   txt([255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(22);T("Informe de supervisión",M,20);
   doc.setFont("helvetica","normal");doc.setFontSize(11);txt([199,205,211]);
-  T((punto||"Don Ramón · Kyoshi · Vroosh")+"   |   "+(from===to?fmtD(from):fmtD(from)+" al "+fmtD(to)),M,29);
-  T($("#rAutor").value||"",M,35);
+  T(doc.splitTextToSize(scope,W-2*M-46)[0],M,29);T((from===to?fmtD(from):fmtD(from)+" al "+fmtD(to))+"   |   "+($("#rAutor").value||""),M,35);
   y=52;
   // KPIs
   const tot=S.map(s=>s.sc.total).filter(x=>x!=null);const avg=tot.length?tot.reduce((p,c)=>p+c,0)/tot.length:null;
@@ -535,7 +539,7 @@ async function makePdf(vs,from,to,punto,fotos){
   // summary table
   head("Resumen por punto",26);
   const cols=[["Punto",M],["Visitas",M+50],["Promedio",M+70],["Última",M+92],["Área más débil",M+118]];
-  const th=()=>{fill(RGB.brand);doc.rect(M,y-4,W-2*M,6.5,"F");txt([255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(9);cols.forEach(([c,x])=>T(c,x+1.5,y));y+=6};
+  const th=()=>{fill(HB);doc.rect(M,y-4,W-2*M,6.5,"F");txt([255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(9);cols.forEach(([c,x])=>T(c,x+1.5,y));y+=6};
   th();
   byP.forEach(r=>{need(7);const vv=S.filter(s=>s.v.punto===r.p);const ar=AREAS.map(a=>{const xs=vv.map(s=>s.sc.areas[a.id]).filter(x=>x!=null);return [a.n,xs.length?xs.reduce((p,c)=>p+c,0)/xs.length:null]}).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1])[0];
     doc.setFont("helvetica","normal");doc.setFontSize(9);txt(RGB.ink);
@@ -553,7 +557,7 @@ async function makePdf(vs,from,to,punto,fotos){
   // per visit detail
   for(const {v,sc} of S){
     doc.addPage();y=0;const B=BR[coOf(v.punto)];fill(B.rgb);doc.rect(0,0,W,24,"F");fill(B.arg);doc.rect(0,24,W,1.8,"F");
-    const lgi=logos[coOf(v.punto)];if(lgi){fill([255,255,255]);const isDr=coOf(v.punto)==="dr";doc.roundedRect(W-M-58,4,isDr?16:24,16,2,2,"F");try{doc.addImage(lgi,isDr?"JPEG":"PNG",W-M-57,4.5,isDr?14:22,isDr?14:15)}catch(e){}}txt([255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(16);T(v.punto,M,12);doc.setFont("helvetica","normal");doc.setFontSize(10);txt([199,205,211]);T(fmtD(v.fecha)+(v.admin?"  ·  Administrador: "+v.admin:""),M,19);
+    const lgi=logos[coOf(v.punto)];if(lgi){fill([255,255,255]);const isDr=coOf(v.punto)==="dr";doc.roundedRect(W-M-58,4,isDr?16:24,16,2,2,"F");try{doc.addImage(lgi,isDr?"JPEG":"PNG",W-M-57,4.5,isDr?14:22,isDr?14:15)}catch(e){}}txt([255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(16);T(place(v.punto),M,12);doc.setFont("helvetica","normal");doc.setFontSize(10);txt([199,205,211]);T(fmtD(v.fecha)+(v.admin?"  ·  Administrador: "+v.admin:""),M,19);
     fill(colFor(sc.total));doc.roundedRect(W-M-30,6,30,13,2,2,"F");txt(sc.total!=null&&sc.total>=.6&&sc.total<META?RGB.ink:[255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(16);T(pct(sc.total),W-M-15,15,{align:"center"});
     y=34;head("Resultado por área");
     AREAS.forEach(a=>{if(sc.areas[a.id]==null)return;need(8);bar(a.n,0,y,sc.areas[a.id]);y+=8});
@@ -576,7 +580,7 @@ async function makePdf(vs,from,to,punto,fotos){
         if(i%3)y+=ph+8}}
   }
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(8);txt(RGB.soft);T("Informe de supervisión · "+fmtD(today()),M,292);T("Página "+i+" de "+n,W-M,292,{align:"right"})}
-  const name="Informe supervision "+(punto?punto+" ":"")+from+(from===to?"":" a "+to)+".pdf";
+  const name="Informe supervision "+(cos.length===1?MB.n+" "+[...new Set(vs.map(v=>SEDE[v.punto]))].join(" ")+" ":"")+from+(from===to?"":" a "+to)+".pdf";
   lastPdf={blob:doc.output("blob"),name};
   msg.textContent="Listo: "+name;
   $("#btnShare").hidden=!canShareFiles();
