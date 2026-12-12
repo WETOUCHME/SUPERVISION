@@ -41,11 +41,11 @@ main{max-width:860px;margin:0 auto;padding:16px}
 #status{font-size:13px;color:var(--soft);margin:0 0 12px}
 .logo-dr{background-image:url(logo-donramon-sq.jpg)!important;background-size:cover!important}
 .logo-ky{background-image:url(logo-kyoshi.png)!important;background-color:#fff!important}
-.logo-vr{background:#3a3a3a!important;color:#fff;font-weight:800;display:flex!important;align-items:center;justify-content:center;font-style:normal;font-size:12px}
+.logo-vr{background-image:url(logo-vroosh.png)!important;background-color:#fff!important;background-size:88%!important}
 </style>
 <header>
  <div class="hrow"><img src="logo-donramon-sq.jpg" alt="Don Ramón"><div><h1 id="hello">Hola, Jesús</h1><p id="today"></p></div></div>
- <div class="brands"><span class="bp"><i class="logo-dr"></i>Don Ramón · 5</span><span class="bp"><i class="logo-ky"></i>Kyoshi</span><span class="bp"><i class="logo-vr">V</i>Vroosh</span></div>
+ <div class="brands"><span class="bp"><i class="logo-dr"></i>Don Ramón · 5</span><span class="bp"><i class="logo-ky"></i>Kyoshi</span><span class="bp"><i class="logo-vr"></i>Vroosh</span></div>
 </header>
 
 <style>
@@ -230,7 +230,7 @@ const YN=[
 const META=0.8, TOL=0.05;
 const BR={dr:{n:"Don Ramón",c:"#3B0E4F",a:"#FFAD00",cls:"logo-dr",img:"logo-donramon-sq.jpg",rgb:[59,14,79],arg:[255,173,0]},
  ky:{n:"Kyoshi",c:"#151515",a:"#548235",cls:"logo-ky",img:"logo-kyoshi.png",rgb:[21,21,21],arg:[84,130,53]},
- vr:{n:"Vroosh",c:"#3a3a3a",a:"#9a9a9a",cls:"logo-vr",img:null,rgb:[58,58,58],arg:[154,154,154]}};
+ vr:{n:"Vroosh",c:"#293289",a:"#E85E1A",cls:"logo-vr",img:"logo-vroosh.png",rgb:[41,50,137],arg:[232,94,26]}};
 const coOf=p=>p==="Kyoshi"?"ky":p==="Vroosh"?"vr":"dr";
 const lg=p=>{const b=BR[coOf(p)];return `<i class="lg ${b.cls}">${b.img?"":"V"}</i>`};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -482,7 +482,7 @@ async function makePdf(vs,from,to,punto,fotos){
   vs=[...vs].sort((a,b)=>a.fecha.localeCompare(b.fecha));
   const S=vs.map(v=>({v,sc:score(v)}));
   // cover band
-  const logos={};for(const k of ["dr","ky"]){logos[k]=await imgData(BR[k].img)}
+  const logos={};for(const k of ["dr","ky","vr"]){logos[k]=await imgData(BR[k].img)}
   fill(RGB.brand);doc.rect(0,0,W,40,"F");fill(RGB.gold);doc.rect(0,40,W,2.5,"F");
   if(logos.dr)doc.addImage(logos.dr,"JPEG",W-M-28,6,28,28);
   txt([255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(22);T("Informe de supervisión",M,20);
