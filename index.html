@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Supervisión de puntos</title>
-<meta name="theme-color" content="#111418">
+<meta name="theme-color" content="#3B0E4F">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Supervisión">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Pacifico&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f4);--soft:light-dark(#5b636b,#a6aeb6);--line:light-dark(#e3e6ea,#262c34);--card:light-dark(#f5f6f8,#171c23);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a}
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ee,#130b18);--ink:light-dark(#1f1226,#f4eef7);--soft:light-dark(#6d6274,#b5aabb);--line:light-dark(#e9e1d8,#2c2033);--card:light-dark(#ffffff,#1f1527);--brand:#3B0E4F;--gold:#FFAD00;--ky:#548235;--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,Arial,sans-serif;overflow-x:clip;padding-bottom:84px}
@@ -29,25 +29,33 @@ input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:
 <body>
 
 <style>
-header{background:#111418;color:#fff;padding:calc(20px + env(safe-area-inset-top)) 16px 18px;position:relative;overflow:hidden}
-header .line{position:absolute;right:-110px;top:-30px;width:220px;height:90px;border:10px solid var(--red);border-left:0;border-bottom:0;border-radius:0 40px 0 0;opacity:.9}
-header .line2{position:absolute;right:-60px;top:4px;width:160px;height:80px;border:10px solid var(--amber);border-left:0;border-bottom:0;border-radius:0 30px 0 0}
-header h1{font-size:32px;position:relative}
-header p{margin:6px 0 0;color:#c7cdd3;position:relative;font-size:15px}
+header{background:var(--brand);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 20px;border-radius:0 0 28px 28px}
+.hrow{display:flex;align-items:center;gap:14px;max-width:860px;margin:0 auto}
+.hrow img{width:58px;height:58px;border-radius:16px;flex:none}
+header h1{font-size:26px}
+header p{margin:2px 0 0;color:#e5d6ee;font-size:14px}
+.brands{display:flex;gap:8px;flex-wrap:wrap;max-width:860px;margin:14px auto 0}
+.bp{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px 4px 4px;font-size:13px;font-weight:600}
+.bp i{width:24px;height:24px;border-radius:50%;background:#fff center/contain no-repeat;display:block;flex:none}
 main{max-width:860px;margin:0 auto;padding:16px}
 #status{font-size:13px;color:var(--soft);margin:0 0 12px}
+.logo-dr{background-image:url(logo-donramon-sq.jpg)!important;background-size:cover!important}
+.logo-ky{background-image:url(logo-kyoshi.png)!important;background-color:#fff!important}
+.logo-vr{background:#3a3a3a!important;color:#fff;font-weight:800;display:flex!important;align-items:center;justify-content:center;font-style:normal;font-size:12px}
 </style>
-<header><div class="line"></div><div class="line2"></div>
-<h1>Supervisión de puntos</h1>
-<p>Don Ramón · Kyoshi · Vroosh</p>
+<header>
+ <div class="hrow"><img src="logo-donramon-sq.jpg" alt="Don Ramón"><div><h1 id="hello">Hola, Jesús</h1><p id="today"></p></div></div>
+ <div class="brands"><span class="bp"><i class="logo-dr"></i>Don Ramón · 5</span><span class="bp"><i class="logo-ky"></i>Kyoshi</span><span class="bp"><i class="logo-vr">V</i>Vroosh</span></div>
 </header>
 
 <style>
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 nav button{background:none;border-radius:0;min-height:64px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--soft)}
-nav button[aria-current=true]{color:var(--ink)}
-nav button[aria-current=true] i{background:var(--red)}
-nav i{width:22px;height:6px;border-radius:3px;background:var(--line);display:block}
+nav button[aria-current=true]{color:var(--brand);font-weight:800}
+:root[data-theme=dark] nav button[aria-current=true]{color:var(--gold)}
+@media (prefers-color-scheme:dark){nav button[aria-current=true]{color:var(--gold)}}
+nav svg{width:24px;height:24px}
+nav button[aria-current=true] svg{stroke-width:2.4}
 section.view{display:none}section.view.on{display:block}
 </style>
 
@@ -56,17 +64,26 @@ section.view{display:none}section.view.on{display:block}
 <p id="install" class="muted" hidden></p>
 
 <style>
-.points{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin:12px 0 20px}
-.pt{background:var(--card);border-radius:16px;padding:14px 16px;border-left:8px solid var(--line)}
+.points{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin:0 0 20px}
+.pt{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.pt .lg{width:44px;height:44px;border-radius:12px;background:#fff center/contain no-repeat;border:1px solid var(--line);grid-row:span 2}
+.pt .big{grid-row:span 2;text-align:right}
+.pt .meta{grid-column:1/-1}
 .pt h3{font-size:18px}
-.pt .big{font-size:34px;font-weight:800;line-height:1.1;margin:6px 0 2px}
-.pt.ok{border-color:var(--green)}.pt.bad{border-color:var(--red)}.pt.warn{border-color:var(--amber)}
+.pt .big{font-size:30px;font-weight:800;line-height:1.1}
+.pt.ok .big{color:var(--green)}.pt.bad .big{color:var(--red)}.pt.warn .big{color:#d48a00}
+.grp{font-size:15px;font-weight:800;color:var(--soft);margin:18px 0 0;grid-column:1/-1}
+.ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ring b{width:72px;height:72px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:22px;font-weight:800}
+.hero{display:flex;gap:16px;align-items:center;background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--shadow);margin:14px 0}
+.hero h3{font-size:18px}
 .alert{font-size:14px;font-weight:600;color:var(--red);margin-top:4px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.primary{background:var(--red);color:#fff}
-.blue{background:var(--blue);color:#fff}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
-.kpi{background:var(--card);border-radius:14px;padding:12px 14px}
+.primary{background:var(--gold);color:#2a0a38;font-weight:800}
+.blue{background:var(--brand);color:#fff}
+:root{--shadow:0 1px 2px rgba(59,14,79,.06),0 4px 14px rgba(59,14,79,.06)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
 .kpi b{display:block;font-size:28px;font-weight:800;line-height:1.1}
 .bars .b{display:grid;grid-template-columns:120px minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
 .bars .track{background:var(--card);border-radius:6px;height:16px;position:relative}
@@ -77,6 +94,7 @@ h2{font-size:24px;margin:22px 0 8px}
 </style>
 <section class="view on" id="v-inicio">
   <div class="row"><button class="primary" data-go="nueva">+ Nueva visita</button><button class="blue" data-go="reporte">Informe PDF</button></div>
+  <div class="hero" id="hero"></div>
   <div class="kpis" id="kpis"></div>
   <h2>Estado de los puntos</h2>
   <p class="muted">Meta: 80%. Rojo = bajo la meta o más de 7 días sin visita.</p>
@@ -88,8 +106,12 @@ h2{font-size:24px;margin:22px 0 8px}
 <style>
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--card);border:2px solid transparent}
-.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
-details.sec{background:var(--card);border-radius:16px;margin:12px 0;overflow:hidden}
+.chip{display:inline-flex;align-items:center;gap:8px}.chip .lg{width:26px;height:26px;border-radius:8px;background:#fff center/contain no-repeat;flex:none}
+.chip[aria-pressed=true]{border-color:var(--brand);background:var(--brand);color:#fff}
+.cobar{display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 14px;color:#fff;margin:6px 0 4px}
+.cobar .lg{width:48px;height:48px;border-radius:12px;background:#fff center/contain no-repeat;flex:none}
+.cobar b{font-size:20px}
+details.sec{background:var(--card);border-radius:18px;margin:12px 0;overflow:hidden;box-shadow:var(--shadow)}
 details.sec summary{list-style:none;cursor:pointer;padding:16px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:800;font-size:18px;min-height:56px}
 details.sec summary::-webkit-details-marker{display:none}
 .badge{font-size:14px;font-weight:800;border-radius:999px;padding:4px 10px;background:var(--line);white-space:nowrap}
@@ -115,6 +137,7 @@ details.sec summary::-webkit-details-marker{display:none}
 .gram{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 52px;gap:6px;align-items:center;margin:6px 16px}
 .savebar{position:sticky;bottom:72px;background:var(--bg);padding:10px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .savebar b{font-size:24px}
+.savebar{border-radius:18px 18px 0 0}
 .field{display:grid;gap:4px;margin:10px 0}
 .field label{font-size:14px;font-weight:600}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
@@ -122,6 +145,7 @@ details.sec summary::-webkit-details-marker{display:none}
 <section class="view" id="v-nueva">
   <h2 id="formTitle">Nueva visita</h2>
   <div class="field"><label>Punto</label><div class="chips" id="pointChips"></div></div>
+  <div id="cobar"></div>
   <div class="two">
     <div class="field"><label for="fFecha">Fecha</label><input type="date" id="fFecha"></div>
     <div class="field"><label for="fAdmin">Administrador de turno</label><input id="fAdmin" placeholder="Nombre"></div>
@@ -134,10 +158,12 @@ details.sec summary::-webkit-details-marker{display:none}
 </section>
 
 <style>
-.vis{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;margin:10px 0}
+.vis{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px 12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;margin:10px 0;box-shadow:var(--shadow)}
+.vis .lg{width:40px;height:40px;border-radius:10px;background:#fff center/contain no-repeat;border:1px solid var(--line)}
 .vis h3{font-size:17px}
 .vis .row button{min-height:40px;font-size:14px;background:var(--bg)}
-.pend{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border-radius:14px;padding:12px;margin:8px 0}
+.vis .row{grid-column:1/-1}
+.pend{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border-radius:16px;padding:12px;margin:8px 0;box-shadow:var(--shadow)}
 .pend input{width:28px;height:28px;margin:8px}
 .pend.done{opacity:.55}
 </style>
@@ -176,10 +202,10 @@ details.sec summary::-webkit-details-marker{display:none}
 </main>
 
 <nav>
-  <button data-go="inicio" aria-current="true"><i></i>Inicio</button>
-  <button data-go="nueva"><i></i>Visita</button>
-  <button data-go="historial"><i></i>Historial</button>
-  <button data-go="pendientes"><i></i>Plan</button>
+  <button data-go="inicio" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Inicio</button>
+  <button data-go="nueva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 13l2 2 4-4"/></svg>Visita</button>
+  <button data-go="historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Historial</button>
+  <button data-go="pendientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Plan</button>
 </nav>
 
 <script src="jspdf.umd.min.js"></script>
@@ -202,6 +228,11 @@ const YN=[
  {id:"energia",n:"Energía y materiales",it:["Luces apagadas en zonas sin uso","Equipos sin uso apagados","Neveras con empaques en buen estado","Desechables y aseo con stock suficiente"]}
 ];
 const META=0.8, TOL=0.05;
+const BR={dr:{n:"Don Ramón",c:"#3B0E4F",a:"#FFAD00",cls:"logo-dr",img:"logo-donramon-sq.jpg",rgb:[59,14,79],arg:[255,173,0]},
+ ky:{n:"Kyoshi",c:"#151515",a:"#548235",cls:"logo-ky",img:"logo-kyoshi.png",rgb:[21,21,21],arg:[84,130,53]},
+ vr:{n:"Vroosh",c:"#3a3a3a",a:"#9a9a9a",cls:"logo-vr",img:null,rgb:[58,58,58],arg:[154,154,154]}};
+const coOf=p=>p==="Kyoshi"?"ky":p==="Vroosh"?"vr":"dr";
+const lg=p=>{const b=BR[coOf(p)];return `<i class="lg ${b.cls}">${b.img?"":"V"}</i>`};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -257,14 +288,18 @@ function render(){
   const sc30=last30.map(v=>score(v).total).filter(x=>x!=null);
   const openA=visits.reduce((n,v)=>n+actions(v).filter(a=>!a.ok).length,0);
   const visited=new Set(visits.filter(v=>days(v.fecha)<=7).map(v=>v.punto)).size;
-  $("#kpis").innerHTML=[["Visitas (30 días)",last30.length],["Puntaje promedio",sc30.length?pct(sc30.reduce((p,c)=>p+c,0)/sc30.length):"–"],["Puntos visitados (7 días)",visited+"/7"],["Acciones abiertas",openA]].map(([k,v])=>`<div class="kpi"><b>${esc(v)}</b><span class="muted">${esc(k)}</span></div>`).join("");
+  $("#kpis").innerHTML=[["Visitas (30 días)",last30.length],["Puntos visitados (7 días)",visited+"/7"],["Acciones abiertas",openA]].map(([k,v])=>`<div class="kpi"><b>${esc(v)}</b><span class="muted">${esc(k)}</span></div>`).join("");
+  {const v=sc30.length?sc30.reduce((p,c)=>p+c,0)/sc30.length:null;const col=v==null?"var(--line)":v>=META?"var(--green)":v>=.6?"var(--amber)":"var(--red)";
+   $("#hero").innerHTML=`<div class="ring" style="background:conic-gradient(${col} ${Math.round((v||0)*360)}deg,var(--line) 0)"><b>${pct(v)}</b></div><div><h3>Promedio últimos 30 días</h3><div class="muted">${last30.length} visita(s) · meta 80%</div>${openA?`<div class="alert">${openA} acción(es) abierta(s)</div>`:""}</div>`}
+  let lastCo="";
   $("#points").innerHTML=PUNTOS.map(p=>{
     const vs=visits.filter(v=>v.punto===p);const last=vs[0];
     const s=last?score(last).total:null;const d=last?days(last.fecha):null;
     const op=vs.reduce((n,v)=>n+actions(v).filter(a=>!a.ok).length,0);
     const al=[];if(!last)al.push("Sin visitas registradas");else if(d>7)al.push("Visitar ya: "+d+" días");if(s!=null&&s<META)al.push("Bajo la meta");if(op)al.push(op+" acción(es) abierta(s)");
     const c=!last||d>7||(s!=null&&s<META)?"bad":op?"warn":"ok";
-    return `<div class="pt ${c}"><h3>${esc(p)}</h3><div class="big">${pct(s)}</div><div class="muted">${last?"Última visita "+esc(fmtD(last.fecha))+" · hace "+d+" día(s)":"—"}</div>${al.length?`<div class="alert">${esc(al.join(" · "))}</div>`:`<div class="muted">Al día</div>`}</div>`}).join("");
+    const co=coOf(p);const gh=co!==lastCo?`<div class="grp">${esc(BR[co].n)}</div>`:"";lastCo=co;
+    return gh+`<div class="pt ${c}">${lg(p)}<h3>${esc(p.replace(/^DR /,""))}</h3><div class="big">${pct(s)}</div><div class="muted">${last?"Última: "+esc(fmtD(last.fecha))+" · hace "+d+" d":"Sin visitas"}</div><div class="meta">${al.length?`<div class="alert">${esc(al.join(" · "))}</div>`:`<div class="muted" style="color:var(--green);font-weight:600">Al día</div>`}</div></div>`}).join("");
   const ar=AREAS.map(a=>{const xs=last30.map(v=>score(v).areas[a.id]).filter(x=>x!=null);return [a.n,xs.length?xs.reduce((p,c)=>p+c,0)/xs.length:null]});
   $("#areaBars").innerHTML=ar.map(([n,x])=>`<div class="b"><span>${esc(n)}</span><div class="track"><div class="fill" style="width:${x==null?0:Math.round(x*100)}%;background:${x==null?"transparent":x>=META?"var(--green)":x>=.6?"var(--amber)":"var(--red)"}"></div><div class="goal"></div></div><b>${pct(x)}</b></div>`).join("");
   renderHist();renderPend();
@@ -282,7 +317,8 @@ function newForm(v){
 function confirmDraft(d){return Object.keys(d.s||{}).length||Object.keys(d.y||{}).length}
 function draft(){if(!form.id)lsSet(DRAFT,form)}
 function drawChips(){
-  $("#pointChips").innerHTML=PUNTOS.map(p=>`<button class="chip" aria-pressed="${form.punto===p}" data-pt="${esc(p)}">${esc(p)}</button>`).join("");
+  $("#pointChips").innerHTML=PUNTOS.map(p=>`<button class="chip" aria-pressed="${form.punto===p}" data-pt="${esc(p)}">${lg(p)}${esc(p)}</button>`).join("");
+  if(form.punto){const b=BR[coOf(form.punto)];$("#cobar").innerHTML=`<div class="cobar" style="background:${b.c};border-bottom:5px solid ${b.a}">${lg(form.punto)}<div><b>${esc(form.punto)}</b><div style="opacity:.8;font-size:14px">${esc(b.n)}</div></div></div>`}else $("#cobar").innerHTML="";
 }
 function itemHTML(key,label,kind){
   const note=form.o[key]||"", fotos=form.f[key]||[];
@@ -373,7 +409,7 @@ $("#hFiltro").addEventListener("change",renderHist);
 function renderHist(){
   const f=$("#hFiltro").value;const vs=visits.filter(v=>!f||v.punto===f);
   $("#visList").innerHTML=vs.length?vs.map(v=>{const s=score(v).total;const op=actions(v).filter(a=>!a.ok).length;
-    return `<div class="vis"><div><h3>${esc(v.punto)}</h3><div class="muted">${esc(fmtD(v.fecha))}${v.admin?" · "+esc(v.admin):""}${op?" · "+op+" acción(es) abierta(s)":""}</div></div><span class="badge ${cls(s)}">${pct(s)}</span>
+    return `<div class="vis">${lg(v.punto)}<div><h3>${esc(v.punto)}</h3><div class="muted">${esc(fmtD(v.fecha))}${v.admin?" · "+esc(v.admin):""}${op?" · "+op+" acción(es) abierta(s)":""}</div></div><span class="badge ${cls(s)}">${pct(s)}</span>
     <div class="row" style="grid-column:1/-1"><button data-pdf="${esc(v.id)}">PDF</button><button data-edit="${esc(v.id)}">Editar</button><button data-del="${esc(v.id)}">Borrar</button></div></div>`}).join("")
     :`<p class="muted">Todavía no hay visitas${f?" en este punto":""}.</p>`;
 }
@@ -430,8 +466,9 @@ function downloadBlob(blob,name){const u=URL.createObjectURL(blob);const a=docum
 $("#btnShare").addEventListener("click",async()=>{if(!lastPdf)return;try{await navigator.share({files:[new File([lastPdf.blob],lastPdf.name,{type:"application/pdf"})],title:lastPdf.name})}catch(e){if(e&&e.name!=="AbortError")$("#pdfMsg").textContent="No se pudo compartir: "+e.message}});
 $("#btnDown").addEventListener("click",()=>{if(lastPdf)downloadBlob(lastPdf.blob,lastPdf.name)});
 $("#btnView").addEventListener("click",()=>{if(lastPdf){const u=URL.createObjectURL(lastPdf.blob);window.open(u,"_blank")}});
+async function imgData(src){if(!src)return null;try{const r=await fetch(src);const b=await r.blob();return await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})}catch(e){return null}}
 async function blobToData(id){try{return await fotoData(id)}catch(e){return null}}
-const RGB={ink:[17,20,24],soft:[91,99,107],line:[227,230,234],card:[245,246,248],red:[230,38,31],green:[0,160,90],amber:[255,180,0],blue:[10,92,255]};
+const RGB={brand:[59,14,79],gold:[255,173,0],ink:[31,18,38],soft:[91,99,107],line:[227,230,234],card:[245,246,248],red:[230,38,31],green:[0,160,90],amber:[255,180,0],blue:[10,92,255]};
 const colFor=x=>x==null?RGB.line:x>=META?RGB.green:x>=.6?RGB.amber:RGB.red;
 async function makePdf(vs,from,to,punto,fotos){
   const msg=$("#pdfMsg");msg.textContent="Armando el informe…";
@@ -441,18 +478,18 @@ async function makePdf(vs,from,to,punto,fotos){
   const fill=c=>doc.setFillColor(...c), txt=c=>doc.setTextColor(...c), stroke=c=>doc.setDrawColor(...c);
   const T=(s,x,yy,o)=>doc.text(String(s),x,yy,o);
   const need=h=>{if(y+h>282){doc.addPage();y=18}};
-  const head=(t,h=14)=>{y+=3;need(h);doc.setFont("helvetica","bold");doc.setFontSize(13);txt(RGB.ink);T(t,M,y);y+=2;fill(RGB.red);doc.rect(M,y,24,1.2,"F");y+=7};
+  const head=(t,h=14)=>{y+=3;need(h);doc.setFont("helvetica","bold");doc.setFontSize(13);txt(RGB.brand);T(t,M,y);y+=2;fill(RGB.gold);doc.rect(M,y,24,1.4,"F");y+=7};
   vs=[...vs].sort((a,b)=>a.fecha.localeCompare(b.fecha));
   const S=vs.map(v=>({v,sc:score(v)}));
   // cover band
-  fill(RGB.ink);doc.rect(0,0,W,40,"F");
-  stroke(RGB.red);doc.setLineWidth(3);doc.line(150,8,195,8);doc.line(195,8,205,18);
-  stroke(RGB.amber);doc.line(140,15,185,15);doc.line(185,15,195,25);
+  const logos={};for(const k of ["dr","ky"]){logos[k]=await imgData(BR[k].img)}
+  fill(RGB.brand);doc.rect(0,0,W,40,"F");fill(RGB.gold);doc.rect(0,40,W,2.5,"F");
+  if(logos.dr)doc.addImage(logos.dr,"JPEG",W-M-28,6,28,28);
   txt([255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(22);T("Informe de supervisión",M,20);
   doc.setFont("helvetica","normal");doc.setFontSize(11);txt([199,205,211]);
   T((punto||"Don Ramón · Kyoshi · Vroosh")+"   |   "+(from===to?fmtD(from):fmtD(from)+" al "+fmtD(to)),M,29);
   T($("#rAutor").value||"",M,35);
-  y=50;
+  y=52;
   // KPIs
   const tot=S.map(s=>s.sc.total).filter(x=>x!=null);const avg=tot.length?tot.reduce((p,c)=>p+c,0)/tot.length:null;
   const acts=vs.flatMap(v=>actions(v).map(a=>({v,a})));const open=acts.filter(x=>!x.a.ok);
@@ -493,7 +530,7 @@ async function makePdf(vs,from,to,punto,fotos){
   // summary table
   head("Resumen por punto",26);
   const cols=[["Punto",M],["Visitas",M+50],["Promedio",M+70],["Última",M+92],["Área más débil",M+118]];
-  const th=()=>{fill(RGB.ink);doc.rect(M,y-4,W-2*M,6.5,"F");txt([255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(9);cols.forEach(([c,x])=>T(c,x+1.5,y));y+=6};
+  const th=()=>{fill(RGB.brand);doc.rect(M,y-4,W-2*M,6.5,"F");txt([255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(9);cols.forEach(([c,x])=>T(c,x+1.5,y));y+=6};
   th();
   byP.forEach(r=>{need(7);const vv=S.filter(s=>s.v.punto===r.p);const ar=AREAS.map(a=>{const xs=vv.map(s=>s.sc.areas[a.id]).filter(x=>x!=null);return [a.n,xs.length?xs.reduce((p,c)=>p+c,0)/xs.length:null]}).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1])[0];
     doc.setFont("helvetica","normal");doc.setFontSize(9);txt(RGB.ink);
@@ -510,7 +547,8 @@ async function makePdf(vs,from,to,punto,fotos){
     txt(RGB.ink);doc.setFontSize(9);T(l1,M+26,y);doc.setFont("helvetica","normal");txt(RGB.soft);doc.setFontSize(8.5);T(l2,M+26,y+l1.length*4.2);y+=(l1.length+l2.length)*4.2+3});
   // per visit detail
   for(const {v,sc} of S){
-    doc.addPage();y=0;fill(RGB.ink);doc.rect(0,0,W,24,"F");txt([255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(16);T(v.punto,M,12);doc.setFont("helvetica","normal");doc.setFontSize(10);txt([199,205,211]);T(fmtD(v.fecha)+(v.admin?"  ·  Administrador: "+v.admin:""),M,19);
+    doc.addPage();y=0;const B=BR[coOf(v.punto)];fill(B.rgb);doc.rect(0,0,W,24,"F");fill(B.arg);doc.rect(0,24,W,1.8,"F");
+    const lgi=logos[coOf(v.punto)];if(lgi){fill([255,255,255]);const isDr=coOf(v.punto)==="dr";doc.roundedRect(W-M-58,4,isDr?16:24,16,2,2,"F");try{doc.addImage(lgi,isDr?"JPEG":"PNG",W-M-57,4.5,isDr?14:22,isDr?14:15)}catch(e){}}txt([255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(16);T(v.punto,M,12);doc.setFont("helvetica","normal");doc.setFontSize(10);txt([199,205,211]);T(fmtD(v.fecha)+(v.admin?"  ·  Administrador: "+v.admin:""),M,19);
     fill(colFor(sc.total));doc.roundedRect(W-M-30,6,30,13,2,2,"F");txt(sc.total!=null&&sc.total>=.6&&sc.total<META?RGB.ink:[255,255,255]);doc.setFont("helvetica","bold");doc.setFontSize(16);T(pct(sc.total),W-M-15,15,{align:"center"});
     y=34;head("Resultado por área");
     AREAS.forEach(a=>{if(sc.areas[a.id]==null)return;need(8);bar(a.n,0,y,sc.areas[a.id]);y+=8});
@@ -569,6 +607,8 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 /* ---------- boot ---------- */
+{const d=new Date();const h=d.getHours();$("#hello").textContent=(h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches")+", Jesús";
+ $("#today").textContent=d.toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"})}
 render();
 (async()=>{
   try{idb=await openDB();visits=await getAll("visitas");$("#status").textContent=visits.length+" visita(s) guardada(s) en este celular";render()}
